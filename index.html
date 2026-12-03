@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Пошук і заміна фрагментів тексту — 5 клас</title>
+<style>
+:root{--bg:#f4f7fd;--card:#fff;--ink:#1d2433;--mut:#5b667a;--pri:#1f5fbf;--pri2:#e6efff;--ok:#1a8f4c;--okb:#dff5e8;--bad:#c93a3a;--badb:#fde4e4;--warn:#fff3c4;--bd:#d8dfec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121722;--card:#1b2233;--ink:#e8ecf5;--mut:#9aa6bd;--pri:#7aa8ff;--pri2:#24304b;--ok:#4cc27f;--okb:#17372a;--bad:#ff8a8a;--badb:#41202a;--warn:#4a4220;--bd:#2d3750}}
+:root[data-theme="dark"]{--bg:#121722;--card:#1b2233;--ink:#e8ecf5;--mut:#9aa6bd;--pri:#7aa8ff;--pri2:#24304b;--ok:#4cc27f;--okb:#17372a;--bad:#ff8a8a;--badb:#41202a;--warn:#4a4220;--bd:#2d3750}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{padding:22px 16px 8px;max-width:860px;margin:0 auto}
+h1{margin:0;font-size:clamp(22px,5vw,32px)}header p{margin:4px 0 0;color:var(--mut)}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;max-width:860px;margin:0 auto}
+.tab{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+main{max-width:860px;margin:0 auto;padding:6px 16px 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin:10px 0}
+details.card summary{cursor:pointer;font-weight:700;font-size:18px}
+.bd{margin-top:10px}
+.btn,.opt,.chip{font:inherit;border:1px solid var(--pri);background:var(--pri2);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer;margin:3px 4px 3px 0}
+.btn.p{background:var(--pri);color:#fff}
+.opt{display:block;width:100%;text-align:left;background:var(--card);margin:6px 0;padding:11px 14px}
+.opt.ok{background:var(--okb);border-color:var(--ok)}.opt.bad{background:var(--badb);border-color:var(--bad)}
+.out{margin-top:8px;padding:10px;border-radius:10px;background:var(--warn);min-height:42px}
+kbd{border:1px solid var(--bd);border-bottom-width:3px;border-radius:6px;padding:1px 7px;background:var(--card);font:600 14px monospace}
+.bar{height:10px;border-radius:9px;background:var(--bd);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.win{border:2px solid #8a94a8;border-radius:8px;overflow:hidden;background:var(--card)}
+.win h4{margin:0;padding:6px 12px;background:var(--pri);color:#fff;font-size:14px}
+.win .in{padding:12px;display:grid;gap:8px}
+label{display:grid;gap:3px;font-size:14px;color:var(--mut)}
+input[type=text],input:not([type]),textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;width:100%}
+#doc{white-space:pre-wrap;padding:14px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:#111;font:17px/1.6 Georgia,"Times New Roman",serif}
+mark{background:#2f7bff;color:#fff;border-radius:3px;padding:0 2px}
+li.done{color:var(--ok);font-weight:600}
+.hud{display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px}
+.big{font-size:22px;font-weight:700}
+.q{font-size:18px;font-weight:600;margin:10px 0}
+small,.mut{color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+ul.ed{padding-left:18px}ul.ed li{margin:4px 0}
+@media print{#tabs,.btn{display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>🔎 Пошук і заміна фрагментів тексту</h1>
+<p>Інформатика · 5 клас · Microsoft Word</p>
+</header>
+<nav id="tabs"></nav>
+<main>
+<section id="p-theory">
+<div class="card"><div class="bar"><i id="thb"></i></div><small id="thl"></small></div>
+<div id="thc"></div>
+</section>
+
+<section id="p-practice" hidden>
+<div class="card"><b>Тренажер Word.</b> Це модель вікна «Знайти й замінити». Виконуй завдання, змінюючи текст нижче.
+<ul id="tasks" style="list-style:none;padding:0;margin:10px 0 0"></ul></div>
+<div class="card"><div id="doc"></div></div>
+<div class="win"><h4>Знайти й замінити</h4><div class="in">
+<label>Знайти:<input id="f" type="text" placeholder="Що шукаємо"></label>
+<label>Замінити на:<input id="r" type="text" placeholder="Чим міняємо (порожньо = видалити)"></label>
+<label style="display:flex;gap:8px;align-items:center;font-size:15px"><input id="cs" type="checkbox" style="width:auto"> Враховувати регістр</label>
+<div class="row"><button class="btn" id="bn">Знайти далі</button><button class="btn" id="br">Замінити</button><button class="btn p" id="ba">Замінити все</button><button class="btn" id="bx">↺ Спочатку</button></div>
+</div></div>
+<div class="out" id="pmsg">Впиши слово в поле «Знайти» і натисни кнопку.</div>
+</section>
+
+<section id="p-game" hidden><div class="card" id="gbox"></div></section>
+<section id="p-quiz" hidden><div class="card" id="qbox"></div></section>
+<section id="p-hw" hidden><div class="card" id="hbox"></div></section>
+
+
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const shuf=a=>a.slice().sort(()=>Math.random()-.5);
+const DEF={
+quiz:[
+{q:"Яка комбінація клавіш відкриває вікно «Знайти й замінити» у Word?",o:["Ctrl + H","Ctrl + B","Ctrl + K","Ctrl + Z"],a:0},
+{q:"Що робить кнопка «Замінити все»?",o:["Замінює лише перше слово","Замінює всі знайдені збіги в документі","Видаляє документ","Зберігає файл"],a:1},
+{q:"Яка клавіша стирає символ ліворуч від курсора?",o:["Delete","Enter","Backspace","Tab"],a:2},
+{q:"Як виділити цілий абзац мишею?",o:["Клацнути один раз","Клацнути двічі","Клацнути тричі","Натиснути правою кнопкою"],a:2},
+{q:"Де в Word шукати вставлення знака ©?",o:["Вставлення → Символ","Макет → Поля","Вигляд → Масштаб","Рецензування → Мова"],a:0}
+],
+hw:{title:"Домашнє завдання",tasks:[
+"Опрацюй конспект у підручнику за темою «Редагування і форматування текстового документа».",
+"У Word набери 5–6 речень про свій клас. За допомогою Ctrl + H заміни одне слово на інше та встав знак © через «Вставлення → Символ».",
+"Дай відповідь своїми словами: як виконати заміну фрагмента тексту в Word?"],due:"",send:""}
+};
+function ld(k,d){try{const s=localStorage.getItem(k);if(s)return JSON.parse(s)}catch(e){}return d}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let D=clone(DEF),S=ld('sr5s',{th:[],hw:[],ans:'',best:0});
+let qs=null;
+
+/* tabs */
+const T=[['theory','📖 Теорія'],['practice','🛠 Практика'],['game','🎮 Гра'],['quiz','❓ Вікторина'],['hw','🏠 Домашнє']];
+T.forEach(([id,l])=>{const b=E('button','tab',l);b.id='t-'+id;b.onclick=()=>show(id);$('#tabs').append(b)});
+function show(id){T.forEach(([i])=>{$('#p-'+i).hidden=i!==id;$('#t-'+i).classList.toggle('on',i===id)});
+if(id==='quiz')qR();if(id==='hw')hwR();if(id==='game'&&!g)gHome()}
+
+/* theory */
+const rv=(items)=>'<div class="rv">'+items.map(([a,b])=>`<button class="chip" data-d="${b}">${a}</button>`).join('')+'<div class="out">Натисни на кнопку ☝️</div></div>';
+const TH=[
+["✏️ 1. Редагування тексту",`<p>Спершу текст набирають, а потім <b>редагують</b>: видаляють або додають слова, речення, абзаци.</p>
+<ul><li><kbd>Delete</kbd> стирає символ <u>праворуч</u> від курсора.</li><li><kbd>Backspace</kbd> стирає символ <u>ліворуч</u> від курсора.</li><li>Якщо виділити фрагмент і почати друкувати — виділений текст замінюється новим.</li></ul>
+<p><b>Як виділити текст?</b></p>`+rv([["Слово","Двічі клацни по слову."],["Речення","Утримуючи Ctrl, клацни по реченню."],["Абзац","Тричі клацни по абзацу."],["Рядок","Клацни на полі зліва від рядка — курсор стане стрілкою."],["Весь текст","Натисни Ctrl + A."]])],
+["🔎 2. Пошук слова",`<p>Шукаєш слово в довгому документі? Не гортай! Натисни <kbd>Ctrl</kbd> + <kbd>F</kbd>.</p><p>Зліва відкриється панель <b>Навігація</b>: Word знайде всі збіги й підсвітить їх.</p>`],
+["🔁 3. Заміна слова",`<p>Відкрий вікно заміни: <kbd>Ctrl</kbd> + <kbd>H</kbd> або <b>Основне → Замінити</b>.</p>
+<ol><li>У полі <b>Знайти</b> впиши, що шукаємо.</li><li>У полі <b>Замінити на</b> впиши, чим міняємо.</li><li>Обери кнопку.</li></ol>
+<p>💡 Якщо поле «Замінити на» залишити порожнім, знайдений текст буде <b>видалено</b>.</p>`],
+["🔘 4. Три кнопки",`<p>У вікні є три важливі кнопки. Натисни на кожну:</p>`+rv([["Знайти далі","Переходить до наступного збігу, нічого не змінюючи."],["Замінити","Замінює поточний збіг і шукає наступний. Так можна контролювати кожну заміну."],["Замінити все","Одразу змінює всі збіги в документі й повідомляє, скільки замін виконано."]])+`<p>⚠️ Будь уважним(ою) із «Замінити все»: слово «ма» знайдеться і всередині слів «мама», «команда»!</p>`],
+["© 5. Символи, яких немає на клавіатурі",`<p>Потрібен знак ©, α, β чи ≤? Він є у Word:</p><p><b>Вставлення → Символ → Інші символи</b> → обери знак → <b>Вставити</b>.</p>`],
+["🌐 6. Google Документи",`<ol><li>Відкрий файл у Google Документах.</li><li>Обери <b>Правка → Знайти й замінити</b> (або Ctrl + H).</li><li>Заповни поля «Знайти» та «Замінити на».</li><li>Натисни «Замінити» або «Замінити все».</li></ol><p>Параметр <b>«Враховувати регістр»</b> розрізняє великі й малі літери.</p>`]
+];
+function thR(){const b=$('#thc');b.textContent='';
+TH.forEach(([t,h],i)=>{const d=document.createElement('details');d.className='card';if(i===0)d.open=true;
+const w=E('div','bd');w.innerHTML=h;const ok=E('button','btn',S.th[i]?'✅ Прочитано':'Зрозуміло ✓');
+ok.onclick=()=>{S.th[i]=!S.th[i];sv('sr5s',S);ok.textContent=S.th[i]?'✅ Прочитано':'Зрозуміло ✓';thP()};
+w.append(ok);d.append(E('summary',null,t),w);b.append(d)});thP()}
+function thP(){const n=TH.filter((_,i)=>S.th[i]).length;$('#thb').style.width=n/TH.length*100+'%';$('#thl').textContent='Прочитано '+n+' з '+TH.length+(n===TH.length?' 🎉':'')}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-d]');if(d)d.parentElement.querySelector('.out').textContent=d.dataset.d});
+
+/* practice */
+const PT="Наш клас їде на екскурсію до Києва. У Києві ми побачимо Золоті ворота. Автобус виїжджає о 8:00. Не забудьте взяти бутерброд і воду.\nБуде дуже цікаво, дуже весело і дуже корисно!";
+let pt=PT,cur=null;
+const PTK=[["Заміни слово «Автобус» на «Потяг»",()=>pt.includes('Потяг')&&!pt.includes('Автобус')],
+["Заміни «Золоті ворота» на «Софійський собор»",()=>pt.includes('Софійський собор')&&!pt.includes('Золоті ворота')],
+["Заміни час «8:00» на «9:30»",()=>pt.includes('9:30')&&!pt.includes('8:00')],
+["Видали всі слова «дуже » (поле «Замінити на» залиш порожнім)",()=>!pt.includes('дуже')]];
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function pm(t){$('#pmsg').textContent=t}
+function prR(){const v=$('#doc');v.textContent='';
+if(cur){v.append(pt.slice(0,cur[0]),E('mark',null,pt.slice(cur[0],cur[1])),pt.slice(cur[1]))}else v.append(pt);
+const ul=$('#tasks');ul.textContent='';let n=0;
+PTK.forEach(([t,f])=>{const ok=f();if(ok)n++;ul.append(E('li',ok?'done':'',(ok?'✅ ':'⬜ ')+t))});
+if(n===PTK.length)pm('🎉 Усі завдання виконано! Молодець!')}
+function fnd(from){const f=$('#f').value;if(!f){pm('Спершу впиши, що шукати.');return null}
+const cs=$('#cs').checked,h=cs?pt:pt.toLowerCase(),n=cs?f:f.toLowerCase();
+let i=h.indexOf(n,from);if(i<0)i=h.indexOf(n);return i<0?null:[i,i+f.length]}
+$('#bn').onclick=()=>{cur=fnd(cur?cur[1]:0);if(cur)pm('Знайдено! Натисни ще раз, щоб перейти до наступного збігу.');else if($('#f').value)pm('Збігів не знайдено.');prR()};
+$('#br').onclick=()=>{const r=$('#r').value,f=$('#f').value;
+if(cur&&f&&pt.slice(cur[0],cur[1]).toLowerCase()===f.toLowerCase()){pt=pt.slice(0,cur[0])+r+pt.slice(cur[1]);cur=fnd(cur[0]+r.length);pm(cur?'Замінено. Наступний збіг виділено.':'Замінено. Більше збігів немає.')}
+else{cur=fnd(0);pm(cur?'Знайдено. Тепер натисни «Замінити».':(f?'Збігів не знайдено.':'Спершу впиши, що шукати.'))}prR()};
+$('#ba').onclick=()=>{const f=$('#f').value;if(!f){pm('Спершу впиши, що шукати.');return}
+let n=0;const r=$('#r').value;pt=pt.replace(new RegExp(esc(f),$('#cs').checked?'g':'gi'),()=>{n++;return r});cur=null;pm('Word: виконано замін: '+n+'.');prR()};
+$('#bx').onclick=()=>{pt=PT;cur=null;pm('Текст повернено до початкового.');prR()};
+
+/* game */
+const GQ=[
+["Хочеш швидко відкрити вікно заміни з клавіатури. Що натиснути?",["Ctrl + H","Ctrl + S","Ctrl + P"]],
+["Треба замінити слово в усьому тексті одразу. Яку кнопку обрати?",["Замінити все","Знайти далі","Закрити"]],
+["Хочеш перевіряти кожну заміну сам(а). Що робити?",["Знайти далі + Замінити по черзі","Замінити все","Зберегти файл"]],
+["Word написав: «Виконано замін: 5». Що це означає?",["Зроблено 5 замін","У тексті 5 сторінок","Файл важить 5 МБ"]],
+["Як вставити знак © у Word?",["Вставлення → Символ","Макет → Поля","Вигляд → Масштаб"]],
+["Що вписуємо в поле «Знайти»?",["Слово, яке шукаємо","Нове слово","Назву файлу"]],
+["Що вписуємо в поле «Замінити на»?",["Нове слово","Старе слово","Своє ім’я"]],
+["Яка клавіша стирає символ праворуч від курсора?",["Delete","Backspace","Enter"]],
+["Як виділити абзац мишею?",["Тричі клацнути","Один раз клацнути","Двічі правою кнопкою"]],
+["Де у Google Документах шукати заміну?",["Правка → Знайти й замінити","Файл → Друк","Вставлення → Таблиця"]],
+["Поле «Замінити на» порожнє, і ти натиснув «Замінити все». Що буде?",["Знайдений текст видалиться","Нічого не станеться","Документ закриється"]]];
+let g=null;
+function gHome(){const b=$('#gbox');b.textContent='';b.append(E('div','big','🎮 Кнопка-рятівник'),E('p',null,'Відповідай на запитання про пошук і заміну. На кожне — 12 секунд. Чим швидше відповідаєш, тим більше балів. У тебе 3 життя ❤️.'),E('p','mut','Твій рекорд: '+(S.best||0)));
+const s=E('button','btn p','▶ Почати гру');s.onclick=()=>{g={l:3,s:0,i:0,q:shuf(GQ)};gN()};b.append(s)}
+function gN(){clearInterval(g.t);const b=$('#gbox');b.textContent='';
+if(g.l<=0||g.i>=g.q.length)return gE();
+const [q,o]=g.q[g.i];
+b.append(E('div','hud','❤️'.repeat(g.l)+'  ⭐ '+g.s+'  ·  '+(g.i+1)+'/'+g.q.length));
+const bar=E('div','bar'),bi=E('i');bi.style.width='100%';bar.append(bi);b.append(bar,E('div','q',q));
+g.tl=12;const btns=[];
+const done=(x)=>{clearInterval(g.t);btns.forEach(z=>{z.disabled=true;if(z.textContent===o[0])z.classList.add('ok')});
+if(x&&x.textContent===o[0]){const p=10+Math.ceil(g.tl);g.s+=p;b.append(E('p',null,'✅ Правильно! +'+p))}
+else{g.l--;if(x)x.classList.add('bad');b.append(E('p',null,(x?'❌ Ні.':'⏰ Час вийшов.')+' Правильно: «'+o[0]+'»'))}
+const nx=E('button','btn p','Далі →');nx.onclick=()=>{g.i++;gN()};b.append(nx)};
+shuf(o).forEach(x=>{const z=E('button','opt',x);z.onclick=()=>done(z);btns.push(z);b.append(z)});
+g.t=setInterval(()=>{g.tl-=.1;bi.style.width=Math.max(g.tl,0)/12*100+'%';if(g.tl<=0)done(null)},100)}
+function gE(){const b=$('#gbox');b.textContent='';const rec=g.s>(S.best||0);if(rec){S.best=g.s;sv('sr5s',S)}
+const st=g.l>=3?'⭐⭐⭐':g.l===2?'⭐⭐':g.l===1?'⭐':'';
+b.append(E('div','big',g.l>0?'🏆 Ти пройшов(ла) гру! '+st:'💥 Гра завершена'),E('p',null,'Твої бали: '+g.s+(rec?' — новий рекорд! 🎉':'')),E('p','mut','Рекорд: '+S.best));
+const r=E('button','btn p','🔄 Грати ще');r.onclick=()=>{g={l:3,s:0,i:0,q:shuf(GQ)};gN()};b.append(r);g=null;
+const g2=g;}
+
+/* quiz */
+function qR(){const b=$('#qbox');b.textContent='';const Q=D.quiz;
+if(!Q.length){b.append(E('p',null,'Питань поки немає. Зачекай, поки вчитель їх додасть.'));return}
+if(!qs)qs={i:0,s:0,w:[]};
+if(qs.i>=Q.length){b.append(E('div','big','Результат: '+qs.s+' з '+Q.length+(qs.s===Q.length?' 🏆':qs.s>=Q.length/2?' 👍':' 💪')));
+if(qs.w.length){b.append(E('p',null,'Повтори теми: '));const u=E('ul');qs.w.forEach(x=>u.append(E('li',null,x)));b.append(u)}
+const r=E('button','btn p','🔄 Пройти ще раз');r.onclick=()=>{qs=null;qR()};b.append(r);return}
+const q=Q[qs.i];b.append(E('small',null,'Питання '+(qs.i+1)+' з '+Q.length),E('div','q',q.q));
+const bt=[];q.o.forEach((x,k)=>{const z=E('button','opt',x);z.onclick=()=>{bt.forEach((y,j)=>{y.disabled=true;if(j===q.a)y.classList.add('ok')});
+if(k===q.a)qs.s++;else{z.classList.add('bad');qs.w.push(q.q)}
+const n=E('button','btn p','Далі →');n.onclick=()=>{qs.i++;qR()};b.append(n)};bt.push(z);b.append(z)})}
+
+/* homework */
+function hwR(){const b=$('#hbox'),H=D.hw;b.textContent='';b.append(E('div','big','🏠 '+H.title));
+if(H.due)b.append(E('p',null,'📅 Термін: '+H.due));
+const ul=E('div');H.tasks.forEach((t,i)=>{const l=E('label');l.style.cssText='display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:16px;margin:8px 0';
+const c=E('input');c.type='checkbox';c.style.cssText='width:auto;margin-top:5px';c.checked=!!S.hw[i];c.onchange=()=>{S.hw[i]=c.checked;sv('sr5s',S)};
+l.append(c,E('span',null,(i+1)+'. '+t));ul.append(l)});b.append(ul);
+b.append(E('p',null,'✍️ Моя відповідь / нотатки:'));
+const ta=E('textarea');ta.rows=6;ta.value=S.ans||'';ta.oninput=()=>{S.ans=ta.value;sv('sr5s',S)};b.append(ta);
+const cp=E('button','btn','📋 Скопіювати відповідь');const m=E('p','mut','');
+cp.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);m.textContent='Скопійовано!'}catch(e){ta.select();m.textContent='Виділено — натисни Ctrl + C.'}};
+b.append(cp,m);if(H.send)b.append(E('p',null,'📨 Надіслати вчителю: '+H.send))}
+
+thR();prR();show('theory');
+</script>
+</body>
+</html>
